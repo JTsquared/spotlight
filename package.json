@@ -1,0 +1,14 @@
+{
+  "name": "spotlight-sponsorship-bot",
+  "version": "1.0.0",
+  "description": "Blaze streaming platform bot for weekly spotlight sponsorship registration and selection",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "dependencies": {
+    "socket.io-client": "^4.8.3",
+    "node-fetch": "^2.7.0"
+  }
+}
