@@ -191,6 +191,11 @@ async function handleCommand(data) {
     }
 
     const args = trimmed.substring('!setspotlight'.length).trim();
+    if (!args) {
+      await sendReply(`@${username} Usage: !setspotlight <current|next> <username>`);
+      return;
+    }
+
     const parts = args.split(/\s+/);
     const slot = parts[0]?.toLowerCase();
     const targetUsername = parts.slice(1).join(' ');
@@ -200,10 +205,13 @@ async function handleCommand(data) {
       return;
     }
 
+    // Auto-register the target if not already registered
+    manager.ensureRegistered(targetUsername);
+
     if (slot === 'current') {
       const result = manager.setSpotlight(targetUsername);
       if (!result) {
-        await sendReply(`@${username} "${targetUsername}" is not registered. They need to !register first.`);
+        await sendReply(`@${username} Could not set "${targetUsername}" as spotlight.`);
         return;
       }
 
@@ -218,7 +226,7 @@ async function handleCommand(data) {
     } else {
       const result = manager.setNextSpotlight(targetUsername);
       if (!result) {
-        await sendReply(`@${username} "${targetUsername}" is not registered. They need to !register first.`);
+        await sendReply(`@${username} Could not set "${targetUsername}" as next week's spotlight.`);
         return;
       }
 

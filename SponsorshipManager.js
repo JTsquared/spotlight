@@ -61,6 +61,22 @@ class SponsorshipManager {
     return { updated: false, registration };
   }
 
+  // Ensure a user is registered (auto-register if not)
+  ensureRegistered(username, userChannelId) {
+    const existing = this.registrations.find(
+      (r) => r.username.toLowerCase() === username.toLowerCase()
+    );
+    if (!existing) {
+      this.registrations.push({
+        username,
+        userChannelId: userChannelId || null,
+        details: null,
+        registeredAt: new Date().toISOString(),
+      });
+      this.saveRegistrations();
+    }
+  }
+
   // Unregister a streamer
   unregister(username) {
     const index = this.registrations.findIndex(
