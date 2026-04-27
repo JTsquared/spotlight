@@ -12,6 +12,7 @@ class BlazeWebSocket extends EventEmitter {
     this.lastActivityTime = Date.now();
     this.healthCheckInterval = null;
     this.recentMessages = new Map();
+    this.recentChatMessages = new Map();
   }
 
   generateUUID() {
@@ -197,6 +198,19 @@ class BlazeWebSocket extends EventEmitter {
     const userChannelId = data.sender?.id || data.userId || data.user_id || data.id;
 
     if (messageText) {
+      // Deduplicate — same user + message within 5 seconds is a duplicate
+      const dedupeKey = `${username}:${messageText}`;
+      const now = Date.now();
+      const lastSeen = this.recentChatMessages.get(dedupeKey);
+      if (lastSeen && now - lastSeen < 5000) return;
+
+      this.recentChatMessages.set(dedupeKey, now);
+
+      // Clean old entries
+      for (const [key, timestamp] of this.recentChatMessages.entries()) {
+        if (now - timestamp > 10000) this.recentChatMessages.delete(key);
+      }
+
       this.emit('chatMessage', {
         username,
         userId: data.userId || data.user_id || data.id,
